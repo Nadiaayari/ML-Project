@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Client Data Form</title>
+    <style>
+        /* General Reset and Styling */
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            color: #fff; 
+            margin: 0; 
+            padding: 0; 
+        }
+        
+        /* --- 1. VIDEO BACKGROUND STYLES --- */
+        .video-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        .video-container video {
+            min-width: 100%;
+            min-height: 100%;
+            width: auto;
+            height: auto;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+        
+        /* 🛑 REMOVED THE BLACK TRANSPARENT OVERLAY 🛑 */
+        /* The following block, which applies a dark overlay, has been removed. 
+        .video-container::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7); 
+            z-index: 0;
+        }
+        */
+
+        /* --- 2. FORM AND CONTENT STYLES --- */
+        
+        /* Main Container: Black Transparent Card */
+        .container {
+            position: relative; 
+            z-index: 1;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 30px;
+            /* Increased opacity for better contrast against the brighter video */
+            background: rgba(0, 0, 0, 0.85); 
+            border-radius: 12px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.8); 
+            border: 1px solid rgba(255, 255, 255, 0.1); 
+        }
+
+        h1 { 
+            text-align: center; 
+            color: #00bfff; 
+            border-bottom: 2px solid #00bfff; 
+            padding-bottom: 15px; 
+            margin-bottom: 30px;
+        }
+
+        /* Form Layout (CSS Grid for 2 columns) */
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 0;
+        }
+
+        label { 
+            display: block; 
+            margin-bottom: 8px; 
+            font-weight: 600; 
+            color: #fff; 
+            font-size: 0.95em;
+        }
+
+        /* Input and Select Styling */
+        input[type="number"], select { 
+            width: 100%; 
+            padding: 12px; 
+            border: 1px solid #555; 
+            border-radius: 6px; 
+            box-sizing: border-box;
+            background-color: #222; 
+            color: #fff; 
+            transition: border-color 0.3s;
+        }
+        input[type="number"]:focus, select:focus {
+            border-color: #00bfff;
+            box-shadow: 0 0 5px rgba(0, 191, 255, 0.5);
+            outline: none;
+        }
+        
+        /* Placeholder text color for inputs */
+        input::placeholder {
+            color: #aaa;
+        }
+        
+        /* Styling for dropdown options */
+        select option {
+            background: #222;
+            color: #fff;
+        }
+
+        /* Button Styling Base */
+        .btn {
+            display: block; 
+            padding: 12px; 
+            border: none; 
+            border-radius: 6px; 
+            cursor: pointer; 
+            width: 100%; 
+            font-size: 16px; 
+            font-weight: bold;
+            transition: background-color 0.3s, transform 0.2s;
+            text-decoration: none; 
+            text-align: center; 
+            box-sizing: border-box;
+        }
+        .btn:hover { transform: translateY(-2px); }
+
+        /* Predict Button (Primary - Green) */
+        .btn-primary { 
+            background-color: #28a745; 
+            color: white; 
+        }
+        .btn-primary:hover { background-color: #1e7e34; }
+
+        /* Home Button (Secondary - Red) */
+        .btn-secondary {
+            background-color: #dc3545; 
+            color: white;
+        }
+        .btn-secondary:hover { background-color: #c82333; }
+        
+        /* Button Group Positioning */
+        .button-group {
+            grid-column: 1 / -1; 
+            margin-top: 20px;
+            display: flex;
+            gap: 15px; 
+        }
+        
+        /* Make both buttons equal width */
+        .button-group .btn {
+            flex: 1; 
+        }
+
+        /* Result Display */
+        .result { 
+            grid-column: 1 / -1;
+            margin-top: 30px; 
+            padding: 20px; 
+            background-color: rgba(0, 191, 255, 0.1); 
+            border: 1px solid #00bfff; 
+            border-radius: 8px; 
+            text-align: center; 
+            color: #fff; 
+        }
+        .result h2 { color: #00bfff; margin-top: 0; font-size: 1.5em; }
+        .prediction-value { font-size: 32px; font-weight: 700; color: #28a745; margin: 10px 0; }
+        .disclaimer { font-size: 0.85em; color: #aaa; }
+    </style>
+</head>
+<body>
+    
+    <div class="video-container">
+        <video autoplay muted loop>
+            <source src="{{ url_for('static', filename='videos/218956_small.mp4') }}" type="video/mp4">
+            Your browser does not support the video tag.
+        </video>
+    </div>
+
+    <div class="container">
+        <h1>Insurance Charge Prediction Form</h1>
+        
+        <form action="{{ url_for('predict') }}" method="post">
+            <div class="form-grid">
+                
+                <div class="form-group">
+                    <label for="age">Age</label>
+                    <input type="number" name="age" id="age" required min="18" max="100" placeholder="e.g., 35" value="{{ form_data.age if form_data }}">
+                </div>
+
+                <div class="form-group">
+                    <label for="bmi">BMI (Body Mass Index)</label>
+                    <input type="number" name="bmi" id="bmi" required step="0.1" min="15" max="50" placeholder="e.g., 28.5" value="{{ form_data.bmi if form_data }}">
+                </div>
+
+                <div class="form-group">
+                    <label for="children">Number of Children</label>
+                    <input type="number" name="children" id="children" required min="0" max="10" placeholder="e.g., 0" value="{{ form_data.children if form_data }}">
+                </div>
+
+                <div class="form-group">
+                    <label for="sex">Sex</label>
+                    <select name="sex" id="sex" required>
+                        <option value="" disabled>Select Sex</option>
+                        <option value="female" {% if form_data and form_data.sex == 'female' %}selected{% endif %}>Female</option>
+                        <option value="male" {% if form_data and form_data.sex == 'male' %}selected{% endif %}>Male</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="smoker">Smoker?</label>
+                    <select name="smoker" id="smoker" required>
+                        <option value="" disabled>Select Status</option>
+                        <option value="no" {% if form_data and form_data.smoker == 'no' %}selected{% endif %}>No</option>
+                        <option value="yes" {% if form_data and form_data.smoker == 'yes' %}selected{% endif %}>Yes</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="region">Region</label>
+                    <select name="region" id="region" required>
+                        <option value="" disabled>Select Region</option>
+                        <option value="northeast" {% if form_data and form_data.region == 'northeast' %}selected{% endif %}>Northeast</option>
+                        <option value="northwest" {% if form_data and form_data.region == 'northwest' %}selected{% endif %}>Northwest</option>
+                        <option value="southeast" {% if form_data and form_data.region == 'southeast' %}selected{% endif %}>Southeast</option>
+                        <option value="southwest" {% if form_data and form_data.region == 'southwest' %}selected{% endif %}>Southwest</option>
+                    </select>
+                </div>
+
+                <div class="button-group">
+                    <button type="submit" class="btn btn-primary">Predict Charges</button>
+                    <a href="{{ url_for('index') }}" class="btn btn-secondary">Back to Home</a>
+                </div>
+            </div>
+        </form>
+
+        {% if prediction_text %}
+            <div class="result">
+                <h2>Predicted Annual Charge:</h2>
+                <p class="prediction-value">{{ prediction_text }}</p>
+                <p class="disclaimer">**Disclaimer:** This is an estimate based on a trained model and may not reflect the final cost. Please consult an insurance professional for a final quote.</p>
+            </div>
+        {% endif %}
+
+    </div>
+</body>
+</html>
